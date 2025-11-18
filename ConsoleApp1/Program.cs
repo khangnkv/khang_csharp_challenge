@@ -1,27 +1,14 @@
-﻿// C# Coding Challenge Conditions
-/*
-1. Press 2 once returns "a" and press twice returns "b"
-2. pause a second means new letter enter. eg: 222 2 22 returns "cab" where space = 1s wait
-3. * for delete latest char, # for enter
-4. change number means new letter enter 
-5. input can't contain non-numeric chars except space, *, # and # should be at the -1 array, not anywhere else
-6. all outputs are capitalized
-*/
-
-/* 
-example inputs:
-OldPhonePad(“33#”) => output: E
-OldPhonePad(“227*#”) => output: B
-OldPhonePad(“4433555 555666#”) => output: HELLO
-OldPhonePad(“8 88777444666*664#”) => output: TURI(O IS DELETED)NG => TURING
-
-extra test cases:
-OldPhonePad(null) => output: “” (empty string)
-OldPhonePad(“2222#”) => output: A (cycle back to start)
-OldPhonePad(“222a#”) => output: “invalid input” (non-numeric char)
-OldPhonePad(“4433555 5556660 96667775553#”) => output: “HELLO WORLD” 
-*/
-// Simple implementation to satisfy test cases, GPT-4.1 from copilot agent
+﻿// Maps multi-tap phone keypad input to text.
+// Conditions based on old mobile keypad rules:
+//
+// 1. Pressing a number cycles through letters on that key
+//    (2 → A, 22 → B, 222 → C, 2222 → A again).
+// 2. Space (' ') represents a 1-second pause → confirms previous letter.
+// 3. '*' deletes the last confirmed character.
+// 4. '#' marks the end of input (must be the final character).
+// 5. Only digits, space, '*', and '#' are allowed.
+// 6. Output is returned in UPPERCASE.
+//
 public static class Program {
     // Uncomment the Main method for local testing
     // 1st version
@@ -46,85 +33,97 @@ public static class Program {
         }
     }
 	public static string OldPhonePad(string input) {
-		// check if condition 5 met
-		if (input == null) {return string.Empty;}
-        else if (System.Text.RegularExpressions.Regex.IsMatch(input, @"[^0-9 *#]")){return "invalid input";}
-        else if(input.Count(c => c == '#') != 1 || input[^1] != '#'){return string.Empty;}
-            //pass through all base requirements, now going to translate to text
-            var phonePad = new Dictionary<char, string>
-            {
-                {'2', "ABC"},
-                {'3', "DEF"},
-                {'4', "GHI"},
-                {'5', "JKL"},
-                {'6', "MNO"},
-                {'7', "PQRS"},
-                {'8', "TUV"},
-                {'9', "WXYZ"},
-                {'0', " "}
-            };
+		// == Input Validation ==
 
-            var result = new System.Text.StringBuilder();
-            var currentChar = '\0';
-            var count = 0;
-            foreach (var c in input)
+        // Null returns empty result
+		if (input == null) {return string.Empty;}
+        // Reject invalid characters (anything not 0-9, space, *, or #)
+        if (System.Text.RegularExpressions.Regex.IsMatch(input, @"[^0-9 *#]")){return "invalid input";}
+
+        // Input must contain exactly one '#' and it must be the last character
+        if(input.Count(c => c == '#') != 1 || input[^1] != '#'){return string.Empty;}
+
+
+        // == Keypad Character Mapping ==
+        // Dictionary ensures O(1) letter lookup.
+        var phonePad = new Dictionary<char, string>
+        {
+            {'2', "ABC"},
+            {'3', "DEF"},
+            {'4', "GHI"},
+            {'5', "JKL"},
+            {'6', "MNO"},
+            {'7', "PQRS"},
+            {'8', "TUV"},
+            {'9', "WXYZ"},
+            {'0', " "} // zero produces a space
+        };
+
+        var result = new System.Text.StringBuilder();
+        var currentChar = '\0'; // Tracks which key is being pressed repeatedly
+        var count = 0;          // Number of times the key is pressed
+        foreach (var c in input)
+        {
+            if (c == '#')
             {
-                if (c == '#')
+                // End of input
+                break;
+            }
+            else if (c == '*')
+            {
+                // "*" Delete last character
+                if (result.Length > 0)
                 {
-                    // End of input
-                    break;
+                    result.Length--;
                 }
-                else if (c == '*')
+                currentChar = '\0';
+                count = 0;
+            }
+
+            // Space confirms previous character (pause between letters)
+            else if (c == ' ')
+            {
+                // Pause, finalize current character
+                if (currentChar != '\0' && phonePad.ContainsKey(currentChar))
                 {
-                    // Delete last character
-                    if (result.Length > 0)
-                    {
-                        result.Length--;
-                    }
-                    currentChar = '\0';
-                    count = 0;
+                    var letters = phonePad[currentChar];
+                    var index = (count - 1) % letters.Length;
+                    result.Append(letters[index]);
                 }
-                else if (c == ' ')
+                currentChar = '\0';
+                count = 0;
+            }
+            else
+            {
+                // Handle numeric key press
+                if (c == currentChar)
                 {
-                    // Pause, finalize current character
+                    // Still pressing same key → cycle letter
+                    count++;
+                }
+                else
+                {
+                    // Finalize previous key before switching to a new key
                     if (currentChar != '\0' && phonePad.ContainsKey(currentChar))
                     {
                         var letters = phonePad[currentChar];
                         var index = (count - 1) % letters.Length;
                         result.Append(letters[index]);
                     }
-                    currentChar = '\0';
-                    count = 0;
-                }
-                else
-                {
-                    // Number pressed
-                    if (c == currentChar)
-                    {
-                        count++;
-                    }
-                    else
-                    {
-                        // Finalize previous character
-                        if (currentChar != '\0' && phonePad.ContainsKey(currentChar))
-                        {
-                            var letters = phonePad[currentChar];
-                            var index = (count - 1) % letters.Length;
-                            result.Append(letters[index]);
-                        }
-                        currentChar = c;
-                        count = 1;
-                    }
+                    currentChar = c;
+                    count = 1;
                 }
             }
-            // Finalize last character if any
-            if (currentChar != '\0' && phonePad.ContainsKey(currentChar))
-            {
-                var letters = phonePad[currentChar];
-                var index = (count - 1) % letters.Length;
-                result.Append(letters[index]);
-            }
-            return result.ToString();
+        }
+        
+        // Finalize last letter if applicable
+        if (currentChar != '\0' && phonePad.ContainsKey(currentChar))
+        {
+            var letters = phonePad[currentChar];
+            var index = (count - 1) % letters.Length;
+            result.Append(letters[index]);
+        }
+        return result.ToString();
 	}
     private static void AppendLetter(
         System.Text.StringBuilder result,
