@@ -137,6 +137,7 @@ is there any way to further optimize code for faster speed in C# based on the in
 Yes — you can optimize this code for speed and memory. Your current solution is already efficient for typical input sizes, but there are several improvements that remove unnecessary overhead and reduce allocations.
 
 🔧 Key Optimization Opportunities
+
 1️⃣ Avoid Regex — replace with a simple character validation loop
 Regex is very powerful but slower than a manual scan for such a simple check.
 
