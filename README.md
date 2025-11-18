@@ -66,9 +66,8 @@ Output: HELLO
 - `OldPhonePad("4433555 5556660 96667775553#")` → `HELLO WORLD`
 
 ## Project Structure
-
-- `Program.cs`: Main logic and entry point.
-- `ConsoleApp1.csproj`: Project file.
+- [`Program_ver2.cs`](./ConsoleApp1/Program_ver2.cs): Main logic and entry point.
+- [`ConsoleApp1.csproj`](./ConsoleApp1/ConsoleApp1.csproj): Project file.
 
 ## Requirements
 - .NET 10.0 SDK or later
