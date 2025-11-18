@@ -1,6 +1,9 @@
 # Old Phone Pad Coding Challenge
 
 This project implements the logic for decoding text input from an old-style phone keypad, as described in the coding challenge. It is a C# console application targeting .NET 10.0.
+### 🤖 AI Assistance Disclosure
+AI was used to assist with parts of this project. See the prompt and conversation here:
+[AI Prompt Log](./prompt.md)
 
 ## Problem Description
 
